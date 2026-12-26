@@ -1,0 +1,15 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Put the two real Gmail addresses here IN THE FIREBASE CONSOLE ONLY, in lower case.
+    // Keep this file in GitHub with the examples, so your addresses stay private.
+    function family() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in ['first@example.com', 'second@example.com'];
+    }
+    match /family/main/{document=**} {
+      allow read, write: if family();
+    }
+  }
+}
