@@ -41,7 +41,7 @@ section{padding:26px 0 8px}
 <style>
 #top{background:var(--sea);padding:18px 0 22px}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
-.bar .seg{width:100%}#flip{width:44px;padding:0;display:grid;place-content:center;margin-right:-8px}.bar h1{margin-right:auto}.bar h1{font-size:20px;font-weight:800}
+.bar .seg{width:100%}#flip,#me{width:44px;padding:0;display:grid;place-content:center}#me{margin:0 -8px 0 -6px}.bar h1{margin-right:auto}.bar h1{font-size:20px;font-weight:800}
 .step{display:flex;align-items:center;font-weight:600}.step button{font-size:24px;line-height:1;width:44px;padding:0}#per{min-width:120px;text-align:center}
 #left{font-size:clamp(44px,13vw,76px);font-weight:800;line-height:1;letter-spacing:-.02em;margin-top:2px;overflow-wrap:anywhere}
 .lead{margin-top:16px;font-weight:600}
@@ -57,7 +57,7 @@ section{padding:26px 0 8px}
 </style>
 <main id="v-home">
 <div id="top"><div class="wrap">
- <div class="bar"><h1>Family money</h1><button id="flip" aria-label="Switch between white and dark"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button><div class="seg" id="spans"><button data-s="month">Month</button><button data-s="year">Year</button><button data-s="all">All time</button></div></div>
+ <div class="bar"><h1>Family money</h1><button id="flip" aria-label="Switch between white and dark"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button><button id="me" aria-label="Account and sign out" hidden><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.500-6.500 8-6.500s8 2.500 8 6.500"/></svg></button><div class="seg" id="spans"><button data-s="month">Month</button><button data-s="year">Year</button><button data-s="all">All time</button></div></div>
  <div class="step" id="stepper" style="margin:10px 0 0 -12px"><button id="prev" aria-label="Earlier">‹</button><span id="per"></span><button id="next" aria-label="Later">›</button></div>
  <p class="lead">Left to use</p><p id="left" class="num">$0.00</p>
  <p id="inout" class="num" style="margin-top:8px"></p>
@@ -128,6 +128,7 @@ form label{display:block;font-weight:600;margin-top:12px}form label>*{margin-top
 </div>
 <nav id="nav" hidden><div><button data-v="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5.500 9.500V20h13V9.500M10 20v-6h4v6"/></svg>Home</button><button data-v="history" data-h="income"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>Income</button><button class="main" id="add" aria-label="Add income or expense"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button data-v="history" data-h="expense"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Expenses</button><button data-v="budget"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9h-9zM16 3.500A9 9 0 0 1 20.500 8H16z"/></svg>Budget</button></div></nav>
 <div id="toast" role="status" hidden><span id="tmsg"></span><button id="undo">Undo</button></div>
+<dialog id="acct" aria-label="Account"><h2>Account</h2><p style="margin:8px 0 0">Signed in as</p><p id="acctname" style="font-weight:600;overflow-wrap:anywhere"></p><p class="soft" style="margin-top:10px">Your entries stay saved. Sign in again any time to see them.</p><div class="act"><button class="quiet" id="acctno">Cancel</button><button class="main" id="acctout">Sign out</button></div></dialog>
 <dialog id="dlg" aria-label="Add or edit an entry"><form id="form" novalidate autocomplete="off">
  <div class="seg" id="kinds"><button type="button" data-k="expense">Expense</button><button type="button" data-k="income">Income</button></div>
  <div class="money"><label>Amount<input id="amt" class="num" inputmode="decimal" placeholder="0.00"></label><label>Currency<select id="cur"><option value="CAD">$ Dollar</option><option value="NGN">₦ Naira</option></select></label></div>
@@ -289,6 +290,7 @@ function start(d){if(d?.st){st={...st,...d.st};const f=st.f;st.f=null;if(f)st.pe
  openStore().then(x=>{db=x;if(trial)$('trial').hidden=false;
   db.doc('settings/budget').onSnapshot(s=>{if(s.exists){const d=JSON.parse(JSON.stringify(s.data()));if(d.setup){seed=d;cfg=null;if(st.draft&&!st.draft.cats.length&&!st.draft.fix.length)st.draft=null}else cfg=d}else if(!s.metadata.fromCache)cfg=null;if(!s.metadata.fromCache)cfgKnown=true;refresh();ok();if(cfg&&st.pend){const f=st.pend;delete st.pend;openForm(f)}},bad);
   db.collection('entries').onSnapshot(s=>{ents=s.docs.map(x=>({...x.data(),id:x.id})).filter(e=>typeof e.date==='string'&&Number.isFinite(e.cents)).sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at);if(!s.metadata.fromCache)entsKnown=true;refresh();ok()},bad)})}
+$('me').onclick=()=>$('acct').showModal();$('acctno').onclick=()=>$('acct').close();
 // Backup
 $('bsave').onclick=()=>{const b=new Blob([JSON.stringify({app:'family-money',budget:cfg,entries:ents},null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='family-money-backup-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
 $('bload').onclick=()=>$('bfile').click();

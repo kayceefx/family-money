@@ -1,5 +1,5 @@
 // Keeps the app itself on the phone so it opens without a connection. Raise VERSION with each release.
-const VERSION = 'fm-2', SHELL = ['./', 'config.js', 'store.js', 'firebase.js', 'manifest.webmanifest', 'icon-192.png'];
+const VERSION = 'fm-3', SHELL = ['./', 'config.js', 'store.js', 'firebase.js', 'manifest.webmanifest', 'icon-192.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('fm-') && n !== VERSION).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

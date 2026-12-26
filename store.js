@@ -38,7 +38,7 @@ async function cloudStore() {
     error?.(fix(e));
   };
   await new Promise(done => {
-    fb.onAuthStateChanged(auth, user => { $('gate').hidden = !!user; $('out').hidden = !user; if (user) { $('outname').textContent = user.email; done(); } });
+    fb.onAuthStateChanged(auth, user => { $('gate').hidden = !!user; $('out').hidden = $('me').hidden = !user; if (user) { $('outname').textContent = $('acctname').textContent = user.email; done(); } });
   });
   return {
     doc: path => {
@@ -67,7 +67,7 @@ export function openStore() {
       try { await fb.signInWithPopup(auth(), p); location.reload(); }
       catch (e) { if (!/popup-closed|cancelled/.test(e.code)) $('gmsg').textContent = e.code === 'auth/unauthorized-domain' ? 'Add this web address under Authentication, Settings, Authorized domains in Firebase.' : 'Sign-in did not work. Try again. (' + e.code + ')'; }
     };
-    $('outbtn').onclick = async () => { await fb.signOut(auth()); location.reload(); };
+    $('outbtn').onclick = $('acctout').onclick = async () => { await fb.signOut(auth()); location.reload(); };
   });
   return cloudStore();
 }
