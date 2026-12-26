@@ -299,6 +299,11 @@ $('bfile').onchange=async()=>{const f=$('bfile').files[0];$('bfile').value='';if
  if(!ok){toast('That is not a Family money backup file.');return}
  st.draft=null;await db.doc('settings/budget').set(d.budget);for(const e of d.entries)await db.doc('entries/'+e.id).set(strip(e));toast('Backup loaded: '+d.entries.length+(d.entries.length===1?' entry':' entries'))}catch(e){toast(why(e))}finally{busy=false}};
 start();
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+if('serviceWorker'in navigator){
+ // When a new version takes over, reload once, but never while a form or an unsaved budget is open.
+ const had=!!navigator.serviceWorker.controller;let done=false;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done&&!busy&&!$('dlg').open&&st.v!=='budget'){done=true;location.reload()}});
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})}));
+}
 </script>
 </body></html>
