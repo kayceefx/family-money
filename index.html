@@ -82,6 +82,7 @@ section{padding:26px 0 8px}
  <details><summary>See the numbers</summary><table class="num" id="ttab"></table></details></section>
  <section><h2 style="margin-bottom:12px">Where the money goes</h2><div id="cats"></div><p class="tot" id="outtot" style="margin:0"><span></span><span class="num"></span></p></section>
  <section id="newBox"><h2 style="margin-bottom:12px">Latest entries</h2><div id="latest"></div><div class="pre"><button class="quiet" id="allin">All income</button><button class="quiet" id="allout">All expenses</button></div></section>
+ <section id="onBox"><h2 style="margin-bottom:12px">What you spent it on</h2><div id="on"></div></section>
  <section id="srcBox"><h2 style="margin-bottom:12px">Where it came from</h2><div id="src"></div></section>
  <section id="whoBox"><h2 style="margin-bottom:12px">Who brought it in</h2><div id="who"></div></section>
 </div></main>
@@ -98,7 +99,7 @@ section{padding:26px 0 8px}
  <p class="soft" id="hlab" style="margin-top:12px"></p><p id="htot" class="num" style="font-size:36px;font-weight:800;line-height:1.1"></p>
  <div class="tools"><input id="q" type="search" placeholder="Search source, note or person" aria-label="Search">
  <select id="fc" aria-label="Category"></select></div>
- <p class="soft" id="tip" style="margin-top:10px">Tap an entry to change it, or the bin to delete it.</p><div id="list"></div><button class="quiet" id="more" style="margin-top:14px" hidden>Show more</button>
+ <button class="main" id="addhere" style="width:100%;min-height:50px;margin:6px 0 4px"></button><p class="soft" id="tip" style="margin-top:10px">Tap an entry to change it, or the bin to delete it.</p><div id="list"></div><button class="quiet" id="more" style="margin-top:14px" hidden>Show more</button>
  <p style="margin-top:22px"><button class="quiet" id="csv">Copy everything for a spreadsheet</button></p>
 </section></main>
 
@@ -183,9 +184,9 @@ const live=()=>cfg?cfg.cats.filter(c=>!c.gone):[],pcts=()=>Object.fromEntries(li
 const catOf=id=>cfg?.cats.find(c=>c.id===id)||{name:'Removed category',hue:9};
 const col=c=>HUE[(c.hue|0)%HUE.length];
 const inSpan=(e,span,at)=>span==='all'||(span==='year'?e.date.slice(0,4)===at.slice(0,4):e.date.slice(0,7)===at);
-function totals(span,at,skip){const T={inc:0,out:0,c:{},who:{},src:{}},A=alloc(ents.filter(e=>e.id!==skip));for(const e of ents){if(e.id===skip||!inSpan(e,span,at))continue;
+function totals(span,at,skip){const T={inc:0,out:0,c:{},who:{},src:{},on:{}},A=alloc(ents.filter(e=>e.id!==skip));for(const e of ents){if(e.id===skip||!inSpan(e,span,at))continue;
  if(e.kind==='income'){T.inc+=e.cents;const z=e.text||'Not named';T.src[z]=(T.src[z]||0)+e.cents;T.who[e.who||'Not named']=(T.who[e.who||'Not named']||0)+e.cents;const s=A.get(e.id);for(const k in s)(T.c[k]??={a:0,s:0}).a+=s[k]}
- else{T.out+=e.cents;(T.c[e.cat]??={a:0,s:0}).s+=e.cents}}return T}
+ else{T.out+=e.cents;const t=(e.text||catOf(e.cat).name).trim(),o=T.on[t.toLowerCase()]??={t,c:0,n:0};o.c+=e.cents;o.n++;(T.c[e.cat]??={a:0,s:0}).s+=e.cents}}return T}
 function home(){
  document.querySelectorAll('#spans button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===st.span));
  const [y,m]=st.at.split('-').map(Number);$('stepper').hidden=st.span==='all';
@@ -197,6 +198,7 @@ function home(){
   return`<button data-c="${esc(c.id)}" class="${h>82?'full':''}" style="--c:${col(c)};flex-grow:${Math.max(p,5)}" aria-label="${esc(c.name)}: ${usd(x.s)} spent of ${usd(x.a)}"><i style="height:${h}%"></i>${T.inc&&p>=8?`<b>${Math.round(p)}%</b>`:''}</button>`}).join('');
  $('cats').innerHTML=cats.map(c=>{const x=T.c[c.id]||{a:0,s:0},l=x.a-x.s,mo=c.fixed>0&&!c.gone&&st.span==='month',paid=mo&&x.s>=c.fixed&&(l>=0||x.s===c.fixed),wait=mo&&!paid&&x.s<c.fixed&&x.a<c.fixed,over=l<0&&!paid&&!wait,say=paid?'Paid':wait?usd(c.fixed-x.a)+' to set aside':over?usd(-l)+' over':usd(l)+' left',u=x.a?Math.round(x.s/x.a*100):x.s?101:0,use=!x.a&&!x.s?'Nothing set aside yet':!x.a?'No money set aside':u>100?u+'% used':u+'% used, '+(100-u)+'% left';
   return`<button class="cat" data-c="${esc(c.id)}" style="--c:${col(c)}"><span><b>${esc(c.name)}</b> <span class="soft">${c.gone?'removed':c.fixed>0?usd(c.fixed)+' a month'+(c.rate>0?', '+c.rate+'% of each income':''):c.pct+'%'+(c.top?' of all income':live().some(c=>c.fixed>0||c.top)?' share of the rest':'')}</span></span><span class="r num ${over?'hot':''}">${say}</span><span class="track" role="img" aria-label="${use}"><i style="${over?'background:var(--hot);':''}width:${x.a?Math.min(100,x.s/x.a*100):x.s?100:0}%"></i></span><span class="soft num">${usd(x.a)} set aside, ${usd(x.s)} spent</span><span class="num" style="font-size:14px;font-weight:600;text-align:right">${use}</span></button>`}).join('');
+ const on=Object.values(T.on).sort((a,b)=>b.c-a.c);$('onBox').hidden=!on.length;$('on').innerHTML=on.slice(0,12).map(o=>`<div class="line"><span>${esc(o.t)} <span class="soft">${o.n===1?'once':o.n+' times'}</span></span><b class="num">${usd(o.c)}</b></div>`).join('')+(on.length>12?`<div class="line"><span>Everything else</span><b class="num">${usd(on.slice(12).reduce((a,o)=>a+o.c,0))}</b></div>`:'');
  $('outtot').firstChild.textContent='Total expenses'+(st.span==='all'?'':', '+$('per').textContent);$('outtot').lastChild.textContent=usd(T.out);
  const z=Object.entries(T.src).sort((a,b)=>b[1]-a[1]);$('srcBox').hidden=!z.length;$('src').innerHTML=z.map(([n,c])=>`<div class="line"><span>${esc(n)}</span><b class="num">${usd(c)}</b></div>`).join('')+`<p class="tot" style="margin:0"><span>Total income${st.span==='all'?'':', '+esc($('per').textContent)}</span><span class="num">${usd(T.inc)}</span></p>`;
  const w=Object.entries(T.who).sort((a,b)=>b[1]-a[1]);$('whoBox').hidden=!w.length;
@@ -223,7 +225,7 @@ function trend(){const on=st.span==='year'&&!!ents.length;$('trend').hidden=!on;
  $('ttab').innerHTML='<tr><th>Month</th>'+S.map(x=>`<th>${x[0]}</th>`).join('')+'</tr>'+(has.length?has.map(m=>`<tr><th>${name(m)}</th>${D[m].map(v=>`<td>${usd(v)}</td>`).join('')}</tr>`).join(''):`<tr><th colspan="3">Nothing logged for this in ${y}.</th></tr>`)}
 function hist(){
  const keep=$('fc').value;$('fc').innerHTML='<option value="">All categories</option>'+(cfg?.cats||[]).map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');$('fc').value=keep;
- const q=$('q').value.trim().toLowerCase(),k=st.hk,c=k==='expense'?$('fc').value:'';$('fc').hidden=k!=='expense';$('ht').textContent=k==='income'?'Income history':'Expense history';
+ const q=$('q').value.trim().toLowerCase(),k=st.hk,c=k==='expense'?$('fc').value:'';$('fc').hidden=k!=='expense';$('ht').textContent=k==='income'?'Income history':'Expense history';$('addhere').textContent=k==='income'?'Add income':'Add expense';
  const r=ents.filter(e=>e.kind===k&&(!c||e.cat===c)&&(!q||[e.text,e.who,e.kind==='expense'?catOf(e.cat).name:'income'].join(' ').toLowerCase().includes(q)));
  const mt={};let all=0;for(const e of r){all+=e.cents;mt[e.date.slice(0,7)]=(mt[e.date.slice(0,7)]||0)+e.cents}
  $('htot').textContent=usd(all);$('hlab').textContent=(q||c?'Matching ':'All ')+(k==='income'?'income':'expenses')+', '+r.length+(r.length===1?' entry':' entries');
@@ -254,7 +256,13 @@ function openForm(f){st.f={id:uid(),kind:'expense',amt:'',cat:'',who:'',date:tod
  $('person').innerHTML=`<option value="">${ps.length?'Choose':'Not named'}</option>`+ps.map(p=>`<option>${esc(p)}</option>`).join('');
  $('amt').value=F.amt;$('cur').value=F.cur||'CAD';$('rate').value=F.rate2||'';$('cat').value=F.cat;$('person').value=F.who;$('date').value=F.date;$('text').value=F.text;$('ferr').textContent='';$('del').hidden=!F.edit;$('cancel').hidden=false;$('save').disabled=false;$('save').textContent='Save';
  kind();fx();if(!$('dlg').open)$('dlg').showModal();if(!F.edit)$('amt').focus()}
-function kind(){const inc=st.f.kind==='income';$('chips').innerHTML=inc?[...new Set([...(cfg?.sources||[]),...ents.filter(e=>e.kind==='income'&&e.text).map(e=>e.text)])].slice(0,8).map(t=>`<button type="button">${esc(t)}</button>`).join(''):'';document.querySelectorAll('#kinds button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===st.f.kind));$('lc').hidden=inc;$('ltext').textContent=inc?'Where it came from':'What for';$('text').placeholder=inc?'Paycheck, side job':'Groceries, gas';hint()}
+// One-tap expense names: the family's own most frequent ones first, then common ones.
+const COMMON=['Groceries','Gas','Eating out','Phone and internet','Electricity','Clothes','Car repair','Kids'];
+function usual(){const n=new Map();for(const e of ents)if(e.kind==='expense'&&e.text){const k=e.text.toLowerCase(),o=n.get(k)||{t:e.text,c:0};o.c++;n.set(k,o)}
+ return[...[...n.values()].sort((a,b)=>b.c-a.c).slice(0,7).map(o=>o.t),...COMMON.filter(t=>!n.has(t.toLowerCase()))].slice(0,10)}
+// The category used last time for this name, or one with the same name.
+const catFor=t=>{t=t.trim().toLowerCase();const ok=id=>live().some(c=>c.id===id),e=[...ents].sort((a,b)=>b.at-a.at).find(e=>e.kind==='expense'&&(e.text||'').toLowerCase()===t&&ok(e.cat));return e?.cat||live().find(c=>c.name.toLowerCase()===t)?.id||''};
+function kind(){const inc=st.f.kind==='income';$('chips').innerHTML=(inc?[...new Set([...(cfg?.sources||[]),...ents.filter(e=>e.kind==='income'&&e.text).map(e=>e.text)])].slice(0,8):usual()).map(t=>`<button type="button">${esc(t)}</button>`).join('');document.querySelectorAll('#kinds button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===st.f.kind));$('lc').hidden=inc;$('ltext').textContent=inc?'Where it came from':'What for';$('text').placeholder=inc?'Paycheck, side job':'Groceries, gas';hint()}
 function hint(){const F=st.f;if(!F)return;const c=cents();
  if(F.kind==='income'){const p=F.pcts||pcts(),x=F.edit&&F.pcts?F.fixed||{}:fixes(),ra=F.edit&&F.pcts?F.rate||{}:rates(),to=F.edit&&F.pcts?F.top||{}:tops(),s=alloc([...ents.filter(e=>e.id!==F.id),{id:F.id,kind:'income',cents:c,date:$('date').value||today(),at:F.at||Date.now(),pcts:p,fixed:x,rate:ra,top:to}]).get(F.id);$('split').innerHTML=Object.keys({...to,...x,...p}).map(i=>`<span><span>${esc(catOf(i).name)}</span><b>${usd(s[i])}</b></span>`).join('')}
  else{const id=$('cat').value,mo=($('date').value||today()).slice(0,7);if(!id){$('split').innerHTML='';return}const x=totals('month',mo,F.id).c[id]||{a:0,s:0},l=x.a-x.s-c;$('split').innerHTML=`<p style="grid-column:1/-1" class="${l<0?'hot':''}">${esc(catOf(id).name)}: ${l<0?usd(-l)+' over budget':usd(l)+' left'} for that month${c?' after this':''}.</p>`}}
@@ -279,11 +287,11 @@ $('cancel').onclick=()=>{if(!busy)$('dlg').close()};
 $('del').onclick=async()=>{if(busy)return;const e=ents.find(x=>x.id===st.f.id);if(!e)return;busy=true;try{await remove(e);$('dlg').close()}catch(x){$('ferr').textContent=why(x)}finally{busy=false}};
 $('undo').onclick=async()=>{const u=undo;$('toast').hidden=true;try{await u?.();toast('Entry restored')}catch(e){toast(why(e))}};
 document.querySelectorAll('#kinds button').forEach(b=>b.onclick=()=>{st.f.kind=b.dataset.k;delete st.f.pcts;delete st.f.fixed;delete st.f.rate;delete st.f.top;kind()});
-$('chips').onclick=e=>{const b=e.target.closest('button');if(b)$('text').value=b.textContent};
+$('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('text').value=b.textContent;if(st.f.kind==='expense'){const id=catFor(b.textContent);$('cat').value=id;$('ferr').textContent=id?'':'Choose which category '+b.textContent+' comes out of. It will be remembered next time.';hint()}};
 $('cat').addEventListener('change',()=>{const c=catOf($('cat').value);if(c.fixed>0&&!$('amt').value&&$('cur').value==='CAD'){$('amt').value=(c.fixed/100).toFixed(2);hint()}});
 for(const i of['amt','cur','rate'])$(i).addEventListener('input',fx);
 for(const i of['amt','cat','date'])$(i).addEventListener('input',()=>{if(i==='date')st.f.touched=true;hint()});
-$('add').onclick=()=>openForm({kind:st.v==='history'?st.hk:ents.length?'expense':'income'});$('first').onclick=()=>openForm({kind:'income'});
+$('add').onclick=()=>openForm({kind:st.v==='history'?st.hk:ents.length?'expense':'income'});$('first').onclick=()=>openForm({kind:'income'});$('addhere').onclick=()=>openForm({kind:st.hk});
 // Color theme, kept on this device only
 const root=document.documentElement,look=l=>{if(l)root.dataset.look=l;else delete root.dataset.look;document.querySelectorAll('#looks button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===(root.dataset.look||'')));try{l?localStorage.setItem('fm-look',l):localStorage.removeItem('fm-look')}catch{}};
 look(root.dataset.look||'');document.querySelectorAll('#looks button').forEach(b=>b.onclick=()=>look(b.dataset.l));
