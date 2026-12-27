@@ -80,12 +80,12 @@ section{padding:26px 0 8px}
  <section id="trend" hidden><h2 style="margin-bottom:12px">Month by month</h2><select id="tsel" aria-label="What the chart shows"></select>
  <p id="tsay" class="num" role="status" style="margin-top:14px;font-weight:600"></p><div id="plot"></div><div class="keys" id="tkey"></div>
  <details><summary>See the numbers</summary><table class="num" id="ttab"></table></details></section>
- <section><h2 style="margin-bottom:12px">Where the money goes</h2><div id="cats"></div><p class="tot" id="outtot" style="margin:0"><span></span><span class="num"></span></p></section>
  <style>.rank{display:grid;grid-template-columns:26px 1fr auto;gap:2px 8px;width:100%;text-align:left;padding:11px 0;border-top:1px solid var(--line);border-radius:0;font-weight:400}.rank b{font-weight:600;overflow-wrap:anywhere}.rank .r{font-weight:800;text-align:right}.rank .bar2{grid-column:2/-1;height:10px;border-radius:5px;background:color-mix(in srgb,var(--ink) 9%,transparent);overflow:hidden}.rank .bar2 i{display:block;height:100%;border-radius:0 5px 5px 0;background:light-dark(#0b7fab,#2f97b8)}.rank.no1 .bar2 i{background:var(--hot)}.rank .soft{grid-column:2/-1}</style>
  <section id="onBox"><h2>What takes the most</h2><p id="onsay" role="status" style="margin:8px 0 12px;font-weight:600"></p>
- <label style="display:block;font-weight:600">Sort by<select id="onsort" style="margin-top:4px;font-weight:400"><option value="most">Most money first</option><option value="least">Least money first</option><option value="often">Bought most often</option><option value="name">A to Z</option></select></label>
- <label class="check" style="margin:12px 0"><input type="checkbox" id="onset"><span>Leave out tithe and fixed bills like rent</span></label>
+ <label id="onctl" style="display:block;font-weight:600">Sort by<select id="onsort" style="margin-top:4px;font-weight:400"><option value="most">Most money first</option><option value="least">Least money first</option><option value="often">Bought most often</option><option value="name">A to Z</option></select></label>
+ <label class="check" id="onsetl" style="margin:12px 0"><input type="checkbox" id="onset"><span>Leave out tithe and fixed bills like rent</span></label>
  <div id="on"></div><button class="quiet" id="onmore" style="margin-top:12px" hidden></button></section>
+ <section><h2 style="margin-bottom:12px">Where the money goes</h2><div id="cats"></div><p class="tot" id="outtot" style="margin:0"><span></span><span class="num"></span></p></section>
  <section id="newBox"><h2 style="margin-bottom:12px">Latest entries</h2><div id="latest"></div><div class="pre"><button class="quiet" id="allin">All income</button><button class="quiet" id="allout">All expenses</button></div></section>
  <section id="srcBox"><h2 style="margin-bottom:12px">Where it came from</h2><div id="src"></div></section>
  <section id="whoBox"><h2 style="margin-bottom:12px">Who brought it in</h2><div id="who"></div></section>
@@ -228,7 +228,7 @@ function trend(){const on=st.span==='year'&&!!ents.length;$('trend').hidden=!on;
  $('tkey').innerHTML=S.length>1?S.map(x=>`<span style="--k:var(${x[1]})">${x[0]}</span>`).join(''):'';
  $('ttab').innerHTML='<tr><th>Month</th>'+S.map(x=>`<th>${x[0]}</th>`).join('')+'</tr>'+(has.length?has.map(m=>`<tr><th>${name(m)}</th>${D[m].map(v=>`<td>${usd(v)}</td>`).join('')}</tr>`).join(''):`<tr><th colspan="3">Nothing logged for this in ${y}.</th></tr>`)}
 let onAll=false;
-function ranking(T){const all=Object.values(T.on).sort((a,b)=>b.c-a.c),day=all.filter(o=>!o.s);$('onBox').hidden=!all.length;if(!all.length)return;
+function ranking(T){const all=Object.values(T.on).sort((a,b)=>b.c-a.c),day=all.filter(o=>!o.s);for(const i of['onctl','onsetl'])$(i).hidden=!all.length;if(!all.length){$('onsay').textContent='No expenses for '+(st.span==='all'?'any month':$('per').textContent)+' yet. Add what you spend, like gas or groceries, and the biggest one shows here.';$('on').innerHTML='<button class="main" id="onadd">Add expense</button>';$('onmore').hidden=true;return}
  const pct=(o,t)=>{const p=o.c/t*100;return p<1?'under 1%':Math.round(p)+'%'},top=all[0],tie=all[1]?.c===top.c;
  $('onsay').textContent=(tie?top.t+' and '+all[1].t+' took the most: '+usd(top.c)+' each.':top.t+' took the most: '+usd(top.c)+', '+pct(top,T.out)+' of everything spent.')+(top.s&&day.length?' Apart from tithe and fixed bills, it was '+day[0].t+': '+usd(day[0].c)+'.':'');
  const L=$('onset').checked?day:all,sum=L.reduce((a,o)=>a+o.c,0),max=L[0]?.c||1,rank=new Map(L.map((o,i)=>[o,i+1])),k=$('onsort').value;
@@ -319,7 +319,7 @@ const tap=async e=>{const k=e.target.closest('[data-d]');if(k){const g=ents.find
 $('list').onclick=$('latest').onclick=tap;
 $('tsel').onchange=()=>{tkey=$('tsel').value;tmon=-1;trend()};$('plot').onclick=e=>{const b=e.target.closest('[data-m]');if(b){tmon=+b.dataset.m;trend();$('plot').querySelector(`[data-m="${tmon}"]`).focus({preventScroll:true})}};
 $('onsort').onchange=$('onset').onchange=()=>home();$('onmore').onclick=()=>{onAll=!onAll;home()};
-$('on').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;$('q').value=b.dataset.t;$('fc').value='';st.hk='expense';shown=60;show('history')};
+$('on').onclick=e=>{if(e.target.id==='onadd')return openForm({kind:'expense'});const b=e.target.closest('[data-t]');if(!b)return;$('q').value=b.dataset.t;$('fc').value='';st.hk='expense';shown=60;show('history')};
 $('allin').onclick=()=>document.querySelector('#nav [data-h=income]').click();$('allout').onclick=()=>document.querySelector('#nav [data-h=expense]').click();
 $('csv').onclick=async()=>{const q=s=>{s=String(s??'');if(/^[=+\-@]/.test(s))s="'"+s;return s.replace(/[\t\r\n]+/g,' ')};
  const t=['Date\tType\tAmount\tCategory\tWho\tDetails\tNaira\tRate',...ents.map(e=>[e.date,e.kind==='income'?'Income':'Expense',(e.cents/100).toFixed(2),q(e.kind==='income'?'':catOf(e.cat).name),q(e.who),q(e.text),e.fx?(e.fx.amt/100).toFixed(2):'',e.fx?e.fx.rate:''].join('\t'))].join('\n');
