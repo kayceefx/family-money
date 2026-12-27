@@ -67,6 +67,7 @@ section{padding:26px 0 8px}
 <div class="wrap">
  <section id="empty" hidden><h2>Log your first income</h2><p style="margin:8px 0 16px">It gets split across your budget by percentage right away.</p><button class="main" id="first">Add income</button></section>
  <section><h2 style="margin-bottom:12px">Where the money goes</h2><div id="cats"></div></section>
+ <section id="newBox"><h2 style="margin-bottom:12px">Latest entries</h2><div id="latest"></div><div class="pre"><button class="quiet" id="allin">All income</button><button class="quiet" id="allout">All expenses</button></div></section>
  <section id="srcBox"><h2 style="margin-bottom:12px">Where it came from</h2><div id="src"></div></section>
  <section id="whoBox"><h2 style="margin-bottom:12px">Who brought it in</h2><div id="who"></div></section>
 </div></main>
@@ -74,6 +75,7 @@ section{padding:26px 0 8px}
 <style>
 .tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 6px}.tools>*{grid-column:1/-1}
 .ent{display:grid;grid-template-columns:1fr auto;gap:0 12px;width:100%;text-align:left;border-top:1px solid var(--line);border-radius:0;padding:11px 0}
+.rowx{display:grid;grid-template-columns:1fr 44px;gap:4px;align-items:center;border-top:1px solid var(--line)}.rowx .ent{border-top:0}.bin{padding:0;display:grid;place-content:center;color:var(--soft)}
 .ent b{font-weight:600;overflow-wrap:anywhere}.ent .r{text-align:right;font-weight:800}.ent small{font-size:14px;color:var(--soft)}
 .mon{display:flex;justify-content:space-between;gap:12px;font-weight:800;padding:20px 0 8px}
 </style>
@@ -81,7 +83,7 @@ section{padding:26px 0 8px}
  <p class="soft" id="hlab" style="margin-top:12px"></p><p id="htot" class="num" style="font-size:36px;font-weight:800;line-height:1.1"></p>
  <div class="tools"><input id="q" type="search" placeholder="Search source, note or person" aria-label="Search">
  <select id="fc" aria-label="Category"></select></div>
- <div id="list"></div><button class="quiet" id="more" style="margin-top:14px" hidden>Show more</button>
+ <p class="soft" id="tip" style="margin-top:10px">Tap an entry to change it, or the bin to delete it.</p><div id="list"></div><button class="quiet" id="more" style="margin-top:14px" hidden>Show more</button>
  <p style="margin-top:22px"><button class="quiet" id="csv">Copy everything for a spreadsheet</button></p>
 </section></main>
 
@@ -183,7 +185,11 @@ function home(){
  const z=Object.entries(T.src).sort((a,b)=>b[1]-a[1]);$('srcBox').hidden=!z.length;$('src').innerHTML=z.map(([n,c])=>`<div class="line"><span>${esc(n)}</span><b class="num">${usd(c)}</b></div>`).join('');
  const w=Object.entries(T.who).sort((a,b)=>b[1]-a[1]);$('whoBox').hidden=!w.length;
  $('who').innerHTML=w.map(([n,c])=>`<div class="line"><span>${esc(n)}</span><b class="num">${usd(c)}</b></div>`).join('');
+ $('newBox').hidden=!ents.length;$('latest').innerHTML=[...ents].sort((a,b)=>b.at-a.at).slice(0,5).map(row).join('');
  $('empty').hidden=!entsKnown||ents.some(e=>e.kind==='income')}
+const BIN='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>';
+function row(e){const d=new Date(e.date+'T12:00'),inc=e.kind==='income',main=inc?e.text||'Income':e.text||catOf(e.cat).name;
+ return`<div class="rowx"><button class="ent" data-e="${esc(e.id)}"><b>${esc(main)}</b><span class="r num">${inc?'+':'−'}${usd(e.cents)}</span><small>${esc([d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}),inc?'Income':catOf(e.cat).name,e.who,e.fx&&naira(e.fx.amt)+' at '+Number(e.fx.rate).toLocaleString('en-US')].filter(Boolean).join(', '))}</small></button><button class="bin" data-d="${esc(e.id)}" aria-label="Delete ${esc(main)} ${usd(e.cents)}">${BIN}</button></div>`}
 function hist(){
  const keep=$('fc').value;$('fc').innerHTML='<option value="">All categories</option>'+(cfg?.cats||[]).map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');$('fc').value=keep;
  const q=$('q').value.trim().toLowerCase(),k=st.hk,c=k==='expense'?$('fc').value:'';$('fc').hidden=k!=='expense';$('ht').textContent=k==='income'?'Income history':'Expense history';
@@ -191,10 +197,9 @@ function hist(){
  const mt={};let all=0;for(const e of r){all+=e.cents;mt[e.date.slice(0,7)]=(mt[e.date.slice(0,7)]||0)+e.cents}
  $('htot').textContent=usd(all);$('hlab').textContent=(q||c?'Matching ':'All ')+(k==='income'?'income':'expenses')+', '+r.length+(r.length===1?' entry':' entries');
  let mon='';$('list').innerHTML=r.slice(0,shown).map(e=>{const d=new Date(e.date+'T12:00'),n=d.toLocaleDateString('en-US',{month:'long',year:'numeric'});let h='';if(n!==mon){mon=n;h=`<p class="mon"><span>${n}</span><span class="num">${usd(mt[e.date.slice(0,7)])}</span></p>`}
-  const inc=e.kind==='income',main=inc?e.text||'Income':e.text||catOf(e.cat).name;
-  return h+`<button class="ent" data-e="${esc(e.id)}"><b>${esc(main)}</b><span class="r num">${inc?'+':'−'}${usd(e.cents)}</span><small>${esc([d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}),inc?'Income':catOf(e.cat).name,e.who,e.fx&&naira(e.fx.amt)+' at '+Number(e.fx.rate).toLocaleString('en-US')].filter(Boolean).join(', '))}</small></button>`}).join('')
+  return h+row(e)}).join('')
   ||`<p style="padding:22px 0">${q||c?'Nothing matches that search.':k==='income'?'No income logged yet. Tap Add, then Income.':'No expenses logged yet. Tap Add, then Expense.'}</p>`;
- $('more').hidden=r.length<=shown}
+ $('tip').hidden=!r.length;$('more').hidden=r.length<=shown}
 function mkDraft(){st.draft=cfg?{cats:live().filter(c=>!(c.fixed>0)&&!c.top).map(c=>({...c,pct:String(c.pct)})),top:live().filter(c=>c.top).map(c=>({...c,pct:String(c.pct)})),fix:live().filter(c=>c.fixed>0).map(c=>({...c,amt:(c.fixed/100).toFixed(2),rate:c.rate>0?String(c.rate):''})),people:[...cfg.people]}:{cats:[],top:[],fix:(seed?.cats||[]).filter(c=>c.fixed>0).map(c=>({...c,amt:(c.fixed/100).toFixed(2),rate:c.rate>0?String(c.rate):''})),people:['']}}
 function budget(){if(!st.draft)mkDraft();const D=st.draft;
  $('btitle').textContent=cfg?'Your budget':'Set up your budget';$('pre').hidden=!!cfg;$('reBox').hidden=!cfg||!ents.some(e=>e.kind==='income');
@@ -227,6 +232,7 @@ const cents=()=>{const n=parse($('amt').value.replace('₦',''));return $('cur')
 function fx(){const on=$('cur').value==='NGN';$('fx').hidden=!on;if(on){if(!$('rate').value){const l=ents.filter(e=>e.fx).sort((a,b)=>b.at-a.at)[0];$('rate').value=l?.fx.rate||cfg?.ngnRate||''}$('conv').textContent=cents()?'Comes to '+usd(cents()):'Enter the amount and rate to see dollars.'}hint()}
 const why=e=>e?.code==='quota_exceeded'?'Storage is full. Delete some old entries first.':e?.code==='invalid_argument'?'This account is not allowed to save here.':'That did not save. Check your connection and try again.';
 let tt,undo=null;function toast(m,u){$('tmsg').textContent=m;undo=u||null;$('undo').hidden=!u;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,u?8000:3500)}
+const remove=async e=>{await db.doc('entries/'+e.id).delete();toast(usd(e.cents)+' deleted',()=>db.doc('entries/'+e.id).set(strip(e)))};
 const strip=({id,...d})=>d;
 $('form').onsubmit=async ev=>{ev.preventDefault();if(busy)return;const F=st.f,c=cents(),nn=$('cur').value==='NGN',inc=F.kind==='income',date=F.touched||F.edit?$('date').value:today();
  const err=nn&&!rateOf()?'Enter how many naira make 1 dollar.':!c?'Enter an amount, like 45.50.':!inc&&!$('cat').value?'Choose which category this comes out of.':cfg.people.length&&!F.edit&&!$('person').value?'Choose who this is for. This phone will remember it.':!/^\d{4}-\d\d-\d\d$/.test(date)?'Pick a date.':!db?'Not connected yet. Try again in a moment.':'';
@@ -238,7 +244,7 @@ $('form').onsubmit=async ev=>{ev.preventDefault();if(busy)return;const F=st.f,c=
 $('dlg').addEventListener('close',()=>st.f=null);
 $('dlg').addEventListener('cancel',e=>{if(busy)e.preventDefault()});
 $('cancel').onclick=()=>{if(!busy)$('dlg').close()};
-$('del').onclick=async()=>{if(busy)return;const e=ents.find(x=>x.id===st.f.id);if(!e)return;busy=true;try{await db.doc('entries/'+e.id).delete();$('dlg').close();toast('Entry deleted',()=>db.doc('entries/'+e.id).set(strip(e)))}catch(x){$('ferr').textContent=why(x)}finally{busy=false}};
+$('del').onclick=async()=>{if(busy)return;const e=ents.find(x=>x.id===st.f.id);if(!e)return;busy=true;try{await remove(e);$('dlg').close()}catch(x){$('ferr').textContent=why(x)}finally{busy=false}};
 $('undo').onclick=async()=>{const u=undo;$('toast').hidden=true;try{await u?.();toast('Entry restored')}catch(e){toast(why(e))}};
 document.querySelectorAll('#kinds button').forEach(b=>b.onclick=()=>{st.f.kind=b.dataset.k;delete st.f.pcts;delete st.f.fixed;delete st.f.rate;delete st.f.top;kind()});
 $('chips').onclick=e=>{const b=e.target.closest('button');if(b)$('text').value=b.textContent};
@@ -256,7 +262,10 @@ document.querySelectorAll('#spans button').forEach(b=>b.onclick=()=>{st.span=b.d
 const move=n=>{const[y,m]=st.at.split('-').map(Number),d=new Date(y,m-1+(st.span==='year'?12*n:n),1);st.at=iso(d).slice(0,7);home()};$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
 for(const i of['cols','cats'])$(i).onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;$('q').value='';st.hk='expense';shown=60;hist();$('fc').value=b.dataset.c;show('history')};
 $('q').oninput=$('fc').onchange=()=>{shown=60;hist()};$('more').onclick=()=>{shown+=60;hist()};
-$('list').onclick=e=>{const b=e.target.closest('[data-e]'),x=b&&ents.find(n=>n.id===b.dataset.e);if(x)openForm({...x,cat:x.cat||'',who:x.who||'',text:x.text||'',amt:((x.fx?x.fx.amt:x.cents)/100).toFixed(2),cur:x.fx?'NGN':'CAD',rate2:x.fx?String(x.fx.rate):'',edit:true})};
+const tap=async e=>{const k=e.target.closest('[data-d]');if(k){const g=ents.find(n=>n.id===k.dataset.d);if(!g||busy)return;busy=true;try{await remove(g)}catch(x){toast(why(x))}finally{busy=false}return}
+ const b=e.target.closest('[data-e]'),x=b&&ents.find(n=>n.id===b.dataset.e);if(x)openForm({...x,cat:x.cat||'',who:x.who||'',text:x.text||'',amt:((x.fx?x.fx.amt:x.cents)/100).toFixed(2),cur:x.fx?'NGN':'CAD',rate2:x.fx?String(x.fx.rate):'',edit:true})};
+$('list').onclick=$('latest').onclick=tap;
+$('allin').onclick=()=>document.querySelector('#nav [data-h=income]').click();$('allout').onclick=()=>document.querySelector('#nav [data-h=expense]').click();
 $('csv').onclick=async()=>{const q=s=>{s=String(s??'');if(/^[=+\-@]/.test(s))s="'"+s;return s.replace(/[\t\r\n]+/g,' ')};
  const t=['Date\tType\tAmount\tCategory\tWho\tDetails\tNaira\tRate',...ents.map(e=>[e.date,e.kind==='income'?'Income':'Expense',(e.cents/100).toFixed(2),q(e.kind==='income'?'':catOf(e.cat).name),q(e.who),q(e.text),e.fx?(e.fx.amt/100).toFixed(2):'',e.fx?e.fx.rate:''].join('\t'))].join('\n');
  try{await navigator.clipboard.writeText(t);toast('Copied. Paste it into any spreadsheet.')}catch{toast('Copying was blocked by this browser.')}};
