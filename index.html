@@ -81,8 +81,12 @@ section{padding:26px 0 8px}
  <p id="tsay" class="num" role="status" style="margin-top:14px;font-weight:600"></p><div id="plot"></div><div class="keys" id="tkey"></div>
  <details><summary>See the numbers</summary><table class="num" id="ttab"></table></details></section>
  <section><h2 style="margin-bottom:12px">Where the money goes</h2><div id="cats"></div><p class="tot" id="outtot" style="margin:0"><span></span><span class="num"></span></p></section>
+ <style>.rank{display:grid;grid-template-columns:26px 1fr auto;gap:2px 8px;width:100%;text-align:left;padding:11px 0;border-top:1px solid var(--line);border-radius:0;font-weight:400}.rank b{font-weight:600;overflow-wrap:anywhere}.rank .r{font-weight:800;text-align:right}.rank .bar2{grid-column:2/-1;height:10px;border-radius:5px;background:color-mix(in srgb,var(--ink) 9%,transparent);overflow:hidden}.rank .bar2 i{display:block;height:100%;border-radius:0 5px 5px 0;background:light-dark(#0b7fab,#2f97b8)}.rank.no1 .bar2 i{background:var(--hot)}.rank .soft{grid-column:2/-1}</style>
+ <section id="onBox"><h2>What takes the most</h2><p id="onsay" role="status" style="margin:8px 0 12px;font-weight:600"></p>
+ <label style="display:block;font-weight:600">Sort by<select id="onsort" style="margin-top:4px;font-weight:400"><option value="most">Most money first</option><option value="least">Least money first</option><option value="often">Bought most often</option><option value="name">A to Z</option></select></label>
+ <label class="check" style="margin:12px 0"><input type="checkbox" id="onset"><span>Leave out tithe and fixed bills like rent</span></label>
+ <div id="on"></div><button class="quiet" id="onmore" style="margin-top:12px" hidden></button></section>
  <section id="newBox"><h2 style="margin-bottom:12px">Latest entries</h2><div id="latest"></div><div class="pre"><button class="quiet" id="allin">All income</button><button class="quiet" id="allout">All expenses</button></div></section>
- <section id="onBox"><h2 style="margin-bottom:12px">What you spent it on</h2><div id="on"></div></section>
  <section id="srcBox"><h2 style="margin-bottom:12px">Where it came from</h2><div id="src"></div></section>
  <section id="whoBox"><h2 style="margin-bottom:12px">Who brought it in</h2><div id="who"></div></section>
 </div></main>
@@ -186,7 +190,7 @@ const col=c=>HUE[(c.hue|0)%HUE.length];
 const inSpan=(e,span,at)=>span==='all'||(span==='year'?e.date.slice(0,4)===at.slice(0,4):e.date.slice(0,7)===at);
 function totals(span,at,skip){const T={inc:0,out:0,c:{},who:{},src:{},on:{}},A=alloc(ents.filter(e=>e.id!==skip));for(const e of ents){if(e.id===skip||!inSpan(e,span,at))continue;
  if(e.kind==='income'){T.inc+=e.cents;const z=e.text||'Not named';T.src[z]=(T.src[z]||0)+e.cents;T.who[e.who||'Not named']=(T.who[e.who||'Not named']||0)+e.cents;const s=A.get(e.id);for(const k in s)(T.c[k]??={a:0,s:0}).a+=s[k]}
- else{T.out+=e.cents;const t=(e.text||catOf(e.cat).name).trim(),o=T.on[t.toLowerCase()]??={t,c:0,n:0};o.c+=e.cents;o.n++;(T.c[e.cat]??={a:0,s:0}).s+=e.cents}}return T}
+ else{T.out+=e.cents;const t=(e.text||catOf(e.cat).name).trim(),o=T.on[t.toLowerCase()]??={t:t.charAt(0).toUpperCase()+t.slice(1),c:0,n:0,s:true};o.c+=e.cents;o.n++;const g=catOf(e.cat);if(!(g.fixed>0||g.top))o.s=false;(T.c[e.cat]??={a:0,s:0}).s+=e.cents}}return T}
 function home(){
  document.querySelectorAll('#spans button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===st.span));
  const [y,m]=st.at.split('-').map(Number);$('stepper').hidden=st.span==='all';
@@ -198,7 +202,7 @@ function home(){
   return`<button data-c="${esc(c.id)}" class="${h>82?'full':''}" style="--c:${col(c)};flex-grow:${Math.max(p,5)}" aria-label="${esc(c.name)}: ${usd(x.s)} spent of ${usd(x.a)}"><i style="height:${h}%"></i>${T.inc&&p>=8?`<b>${Math.round(p)}%</b>`:''}</button>`}).join('');
  $('cats').innerHTML=cats.map(c=>{const x=T.c[c.id]||{a:0,s:0},l=x.a-x.s,mo=c.fixed>0&&!c.gone&&st.span==='month',paid=mo&&x.s>=c.fixed&&(l>=0||x.s===c.fixed),wait=mo&&!paid&&x.s<c.fixed&&x.a<c.fixed,over=l<0&&!paid&&!wait,say=paid?'Paid':wait?usd(c.fixed-x.a)+' to set aside':over?usd(-l)+' over':usd(l)+' left',u=x.a?Math.round(x.s/x.a*100):x.s?101:0,use=!x.a&&!x.s?'Nothing set aside yet':!x.a?'No money set aside':u>100?u+'% used':u+'% used, '+(100-u)+'% left';
   return`<button class="cat" data-c="${esc(c.id)}" style="--c:${col(c)}"><span><b>${esc(c.name)}</b> <span class="soft">${c.gone?'removed':c.fixed>0?usd(c.fixed)+' a month'+(c.rate>0?', '+c.rate+'% of each income':''):c.pct+'%'+(c.top?' of all income':live().some(c=>c.fixed>0||c.top)?' share of the rest':'')}</span></span><span class="r num ${over?'hot':''}">${say}</span><span class="track" role="img" aria-label="${use}"><i style="${over?'background:var(--hot);':''}width:${x.a?Math.min(100,x.s/x.a*100):x.s?100:0}%"></i></span><span class="soft num">${usd(x.a)} set aside, ${usd(x.s)} spent</span><span class="num" style="font-size:14px;font-weight:600;text-align:right">${use}</span></button>`}).join('');
- const on=Object.values(T.on).sort((a,b)=>b.c-a.c);$('onBox').hidden=!on.length;$('on').innerHTML=on.slice(0,12).map(o=>`<div class="line"><span>${esc(o.t)} <span class="soft">${o.n===1?'once':o.n+' times'}</span></span><b class="num">${usd(o.c)}</b></div>`).join('')+(on.length>12?`<div class="line"><span>Everything else</span><b class="num">${usd(on.slice(12).reduce((a,o)=>a+o.c,0))}</b></div>`:'');
+ ranking(T);
  $('outtot').firstChild.textContent='Total expenses'+(st.span==='all'?'':', '+$('per').textContent);$('outtot').lastChild.textContent=usd(T.out);
  const z=Object.entries(T.src).sort((a,b)=>b[1]-a[1]);$('srcBox').hidden=!z.length;$('src').innerHTML=z.map(([n,c])=>`<div class="line"><span>${esc(n)}</span><b class="num">${usd(c)}</b></div>`).join('')+`<p class="tot" style="margin:0"><span>Total income${st.span==='all'?'':', '+esc($('per').textContent)}</span><span class="num">${usd(T.inc)}</span></p>`;
  const w=Object.entries(T.who).sort((a,b)=>b[1]-a[1]);$('whoBox').hidden=!w.length;
@@ -223,6 +227,14 @@ function trend(){const on=st.span==='year'&&!!ents.length;$('trend').hidden=!on;
  $('plot').innerHTML=[0,.5,1].map(f=>`<hr style="bottom:${f*100}%"><span style="bottom:${f*100}%">${f?short(top*f):'$0'}</span>`).join('')+'<div id="mos">'+D.map((d,m)=>`<button data-m="${m}" aria-pressed="${m===pick}" title="${esc(name(m)+': '+S.map((x,i)=>usd(d[i])+' '+x[0].toLowerCase()).join(', '))}" aria-label="${esc(name(m)+': '+S.map((x,i)=>usd(d[i])+' '+x[0].toLowerCase()).join(', '))}">${S.map((x,i)=>d[i]?`<i style="height:${Math.max(1.5,d[i]/top*100)}%;background:var(${x[1]})"></i>`:'').join('')}<span>${name(m)[0]}</span></button>`).join('')+'</div>';
  $('tkey').innerHTML=S.length>1?S.map(x=>`<span style="--k:var(${x[1]})">${x[0]}</span>`).join(''):'';
  $('ttab').innerHTML='<tr><th>Month</th>'+S.map(x=>`<th>${x[0]}</th>`).join('')+'</tr>'+(has.length?has.map(m=>`<tr><th>${name(m)}</th>${D[m].map(v=>`<td>${usd(v)}</td>`).join('')}</tr>`).join(''):`<tr><th colspan="3">Nothing logged for this in ${y}.</th></tr>`)}
+let onAll=false;
+function ranking(T){const all=Object.values(T.on).sort((a,b)=>b.c-a.c),day=all.filter(o=>!o.s);$('onBox').hidden=!all.length;if(!all.length)return;
+ const pct=(o,t)=>{const p=o.c/t*100;return p<1?'under 1%':Math.round(p)+'%'},top=all[0],tie=all[1]?.c===top.c;
+ $('onsay').textContent=(tie?top.t+' and '+all[1].t+' took the most: '+usd(top.c)+' each.':top.t+' took the most: '+usd(top.c)+', '+pct(top,T.out)+' of everything spent.')+(top.s&&day.length?' Apart from tithe and fixed bills, it was '+day[0].t+': '+usd(day[0].c)+'.':'');
+ const L=$('onset').checked?day:all,sum=L.reduce((a,o)=>a+o.c,0),max=L[0]?.c||1,rank=new Map(L.map((o,i)=>[o,i+1])),k=$('onsort').value;
+ const S=[...L].sort({most:(a,b)=>b.c-a.c,least:(a,b)=>a.c-b.c,often:(a,b)=>b.n-a.n||b.c-a.c,name:(a,b)=>a.t.localeCompare(b.t)}[k]),show=onAll?S:S.slice(0,8);
+ $('on').innerHTML=show.map(o=>`<button class="rank ${rank.get(o)===1?'no1':''}" data-t="${esc(o.t)}"><span class="soft num" style="grid-column:auto">${rank.get(o)}</span><b>${esc(o.t)}</b><span class="r num">${usd(o.c)}</span><span class="bar2"><i style="width:${Math.max(1,o.c/max*100)}%"></i></span><span class="soft num">${pct(o,sum)} of ${$('onset').checked?'this list':'spending'}, ${o.n===1?'once':o.n+' times'}</span></button>`).join('')||'<p class="soft">Only tithe and fixed bills so far.</p>';
+ $('onmore').hidden=S.length<=8;$('onmore').textContent=onAll?'Show fewer':'Show all '+S.length}
 function hist(){
  const keep=$('fc').value;$('fc').innerHTML='<option value="">All categories</option>'+(cfg?.cats||[]).map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');$('fc').value=keep;
  const q=$('q').value.trim().toLowerCase(),k=st.hk,c=k==='expense'?$('fc').value:'';$('fc').hidden=k!=='expense';$('ht').textContent=k==='income'?'Income history':'Expense history';$('addhere').textContent=k==='income'?'Add income':'Add expense';
@@ -306,6 +318,8 @@ const tap=async e=>{const k=e.target.closest('[data-d]');if(k){const g=ents.find
  const b=e.target.closest('[data-e]'),x=b&&ents.find(n=>n.id===b.dataset.e);if(x)openForm({...x,cat:x.cat||'',who:x.who||'',text:x.text||'',amt:((x.fx?x.fx.amt:x.cents)/100).toFixed(2),cur:x.fx?'NGN':'CAD',rate2:x.fx?String(x.fx.rate):'',edit:true})};
 $('list').onclick=$('latest').onclick=tap;
 $('tsel').onchange=()=>{tkey=$('tsel').value;tmon=-1;trend()};$('plot').onclick=e=>{const b=e.target.closest('[data-m]');if(b){tmon=+b.dataset.m;trend();$('plot').querySelector(`[data-m="${tmon}"]`).focus({preventScroll:true})}};
+$('onsort').onchange=$('onset').onchange=()=>home();$('onmore').onclick=()=>{onAll=!onAll;home()};
+$('on').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;$('q').value=b.dataset.t;$('fc').value='';st.hk='expense';shown=60;show('history')};
 $('allin').onclick=()=>document.querySelector('#nav [data-h=income]').click();$('allout').onclick=()=>document.querySelector('#nav [data-h=expense]').click();
 $('csv').onclick=async()=>{const q=s=>{s=String(s??'');if(/^[=+\-@]/.test(s))s="'"+s;return s.replace(/[\t\r\n]+/g,' ')};
  const t=['Date\tType\tAmount\tCategory\tWho\tDetails\tNaira\tRate',...ents.map(e=>[e.date,e.kind==='income'?'Income':'Expense',(e.cents/100).toFixed(2),q(e.kind==='income'?'':catOf(e.cat).name),q(e.who),q(e.text),e.fx?(e.fx.amt/100).toFixed(2):'',e.fx?e.fx.rate:''].join('\t'))].join('\n');
