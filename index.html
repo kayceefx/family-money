@@ -9,28 +9,39 @@
 <title>Family money</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--sea:light-dark(#bfe3ee,#14323f);--ink:light-dark(#13242e,#eef5f3);--soft:light-dark(#47606c,#a9c0c8);--line:light-dark(#d5dccf,#274451);--field:light-dark(#ffffff,#132933);--hot:light-dark(#d6127e,#ff6bb5);--onhot:light-dark(#ffffff,#2b0419)}
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--sea:light-dark(#bfe3ee,#14323f);--ink:light-dark(#13242e,#eef5f3);--soft:light-dark(#47606c,#a9c0c8);--line:light-dark(#d5dccf,#274451);--field:light-dark(#ffffff,#132933);--hot:light-dark(#d6127e,#ff6bb5);--onhot:light-dark(#ffffff,#2b0419);--act:var(--hot);--onact:var(--onhot)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-:root[data-look=white],:root[data-look=blue]{color-scheme:light}:root[data-look=dark]{color-scheme:dark}
+:root[data-look=white],:root[data-look=blue],:root[data-look=indigo]{color-scheme:light}:root[data-look=dark]{color-scheme:dark}
 :root[data-look=white]{--bg:#fff;--sea:#fff;--line:#dfe5e7}:root[data-look=white] #top{border-bottom:1px solid var(--line)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--face,Overpass),system-ui,sans-serif;overflow-x:clip;min-height:100vh}
 #app{padding-top:env(safe-area-inset-top,0px);max-width:480px;margin:auto;min-height:100vh;background:var(--bg);padding-bottom:120px;position:relative}
 @media(min-width:560px){body{background:color-mix(in srgb,var(--sea) 55%,var(--ink) 12%)}#app{box-shadow:0 0 50px #0003}}
 h1,h2,p{margin:0}h2{font-size:22px;font-weight:800;line-height:1.2}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;min-height:44px;border:0;border-radius:8px;background:none;padding:6px 14px}
 input,select{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:8px;background:var(--field);padding:8px 12px}
-:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
 .wrap{max-width:860px;margin:auto;padding:0 18px}
-.main{background:var(--hot);color:var(--onhot);font-weight:800}
+.main{background:var(--act);color:var(--onact);font-weight:800}
 .quiet{border:1.5px solid var(--line);background:var(--field);font-weight:600}
 .main:disabled{opacity:.55}.soft{color:var(--soft);font-size:14px}.hot{color:var(--hot);font-weight:600}
 .num{font-variant-numeric:tabular-nums}
 .seg{display:flex;background:color-mix(in srgb,var(--ink) 9%,transparent);border-radius:10px;padding:3px}
-.seg button{white-space:nowrap;flex:1;padding:4px 14px;font-weight:600;min-height:40px}.seg [aria-pressed=true]{background:var(--field)}
+.seg button{white-space:nowrap;flex:1;padding:4px 14px;font-weight:600;min-height:40px}.seg [aria-pressed=true]{background:var(--field)}#looks button{padding:4px 2px;font-size:15px}
 section{padding:26px 0 8px}
+@font-face{font-family:Figtree;font-weight:400;font-display:swap;src:url(fonts/figtree-400.woff2) format('woff2')}
+@font-face{font-family:Figtree;font-weight:600;font-display:swap;src:url(fonts/figtree-600.woff2) format('woff2')}
+@font-face{font-family:Figtree;font-weight:800;font-display:swap;src:url(fonts/figtree-800.woff2) format('woff2')}
+/* Indigo theme: deep indigo top, blue actions, green for money you have, red only for overspending */
+:root[data-look=indigo]{--face:Figtree;--bg:#fffaf0;--sea:#e6eafb;--ink:#1c1f58;--soft:#565b8a;--line:#e4dfd2;--field:#fff;--hot:#c4283a;--act:#3b5eda;--onact:#fff}
+[data-look=indigo] #top{background:#1c1f58;color:#fff;--ink:#fff;--soft:#c8cdf3;--field:#3b4299;--act:#aee865;--hot:#ff9aa5;border-radius:0 0 26px 26px}
+[data-look=indigo] #cols button{background:color-mix(in srgb,var(--c) 30%,#e6eafb)}[data-look=indigo] #cols b{color:#1c1f58}[data-look=indigo] #cols .full b{color:#fff}
+[data-look=indigo] .cat,[data-look=indigo] .due{background:#fff;border:1px solid var(--line)}[data-look=indigo] .one .cat{background:var(--c);border:0}
+[data-look=indigo] .cat .amt{align-self:flex-start;background:#aee865;color:#1c1f58;border-radius:99px;padding:3px 11px;margin-top:auto;font-size:16px}[data-look=indigo] .cat .top{margin-bottom:8px}[data-look=indigo] .one .cat .amt{font-size:20px}[data-look=indigo] .cat .amt.hot{background:#c4283a;color:#fff}
+[data-look=indigo] .tile.wide:not(.bad){--c:#3b5eda!important}[data-look=indigo] .tile:nth-child(2){--c:#1c1f58!important}[data-look=indigo] .tile:nth-child(3){--c:#177a54!important}[data-look=indigo] .tile:nth-child(4){--c:#6b46c1!important}[data-look=indigo] .tile:nth-child(5){--c:#0e7490!important}
+[data-look=indigo] button.main,[data-look=indigo] button.quiet{border-radius:12px}[data-look=indigo] .rank .bar2 i{background:#3b5eda}[data-look=indigo] #trend{--in:#3b5eda;--out:#d4406a}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style><script>try{const l=localStorage.getItem("fm-look");if(l)document.documentElement.dataset.look=l}catch{}</script></head><body><div id="app">
 <style>#gate{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-content:center;justify-items:center;text-align:center;gap:14px;padding:28px}#gate img{width:104px;border-radius:24px}#gate h1{font-size:34px;line-height:1.05}#gate p{max-width:32ch}</style>
@@ -121,7 +132,7 @@ section{padding:26px 0 8px}
 .dl input{padding-left:26px;padding-right:8px}.dl::after{content:'$';right:auto;left:11px}.brow.f{grid-template-columns:1fr 124px 44px}.brow button{padding:0;font-size:22px;color:var(--soft)}
 .rate{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:15px;margin-bottom:10px}.rate .pc{width:92px}
 #sum{font-weight:800;margin:16px 0}.pre{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
-.check{display:flex;gap:10px;align-items:center;margin:0 0 16px}.check input{width:22px;min-height:22px;height:22px;flex:none;accent-color:var(--hot)}
+.check{display:flex;gap:10px;align-items:center;margin:0 0 16px}.check input{width:22px;min-height:22px;height:22px;flex:none;accent-color:var(--act)}
 </style>
 <style>
 #tback{margin:14px 0 6px -10px;padding:6px 10px;font-weight:600}#tbody h2{font-size:26px}.say{margin:8px 0 14px;font-weight:600}.big{font-size:44px;font-weight:800;line-height:1.05;margin-top:6px;letter-spacing:-.02em;overflow-wrap:anywhere}
@@ -146,7 +157,7 @@ section{padding:26px 0 8px}
 </section><section style="padding-top:0"><h2>Who earns or spends</h2><div id="prows"></div><button class="quiet" id="addp" style="margin:12px 0 22px">Add person</button>
  <label class="check" id="reBox"><input type="checkbox" id="re"><span>Also re-split income already logged</span></label>
  <button class="main" id="saveb">Save budget</button><p id="berr" class="hot" role="alert" style="margin-top:10px"></p>
-</section><section><h2>Month to month</h2><label class="check" style="margin-top:10px"><input type="checkbox" id="carry"><span>Carry what is left, or overspent, into the next month</span></label></section><section><h2>Color theme</h2><p class="soft" style="margin:4px 0 10px">Only changes this phone or computer.</p><div class="seg" id="looks"><button data-l="">Auto</button><button data-l="white">White</button><button data-l="blue">Blue</button><button data-l="dark">Dark</button></div></section>
+</section><section><h2>Month to month</h2><label class="check" style="margin-top:10px"><input type="checkbox" id="carry"><span>Carry what is left, or overspent, into the next month</span></label></section><section><h2>Color theme</h2><p class="soft" style="margin:4px 0 10px">Only changes this phone or computer.</p><div class="seg" id="looks"><button data-l="">Auto</button><button data-l="white">White</button><button data-l="blue">Blue</button><button data-l="dark">Dark</button><button data-l="indigo">Indigo</button></div></section>
 <section><h2>Backup</h2><p class="soft" style="margin:4px 0 10px">A backup file holds your budget, goals, bills and every entry. Receipt photos are not included.</p><div class="pre" style="margin:0"><button class="quiet" id="bsave">Save backup file</button><button class="quiet" id="bload">Load backup file</button></div><input type="file" id="bfile" accept=".json,application/json" hidden></section>
 <section id="out" hidden><h2>Account</h2><p class="soft" id="outname" style="margin:4px 0 10px"></p><button class="quiet" id="outbtn">Sign out</button></section></main>
 
@@ -155,8 +166,8 @@ nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:auto;backgroun
 nav div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;padding:8px 6px calc(12px + env(safe-area-inset-bottom,0px))}
 nav button{padding:4px 0;font-size:13px;font-weight:600;color:var(--soft);display:grid;justify-items:center;gap:2px;min-height:52px}
 nav svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-nav [aria-current=page]{color:var(--hot)}
-nav #add{width:62px;height:62px;padding:0;border-radius:50%;margin:-26px auto 4px;place-content:center;color:var(--onhot);box-shadow:0 5px 14px color-mix(in srgb,var(--hot) 45%,transparent)}nav #add svg{width:32px;height:32px;stroke-width:2.6}
+nav [aria-current=page]{color:var(--act)}
+nav #add{width:62px;height:62px;padding:0;border-radius:50%;margin:-26px auto 4px;place-content:center;color:var(--onact);box-shadow:0 5px 14px color-mix(in srgb,var(--act) 45%,transparent)}nav #add svg{width:32px;height:32px;stroke-width:2.6}
 #toast{position:fixed;left:16px;right:16px;bottom:112px;max-width:480px;margin:auto;background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 10px 10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:6}#toast button{font-weight:800;text-decoration:underline}
 dialog{width:min(100%,480px);max-width:100%;max-height:94dvh;margin:auto auto 0;border:0;border-radius:18px 18px 0 0;background:var(--bg);color:var(--ink);padding:18px;overflow-y:auto}
 dialog::backdrop{background:#06131bb0}@media(min-width:640px){dialog{margin:auto;border-radius:18px}}
@@ -221,7 +232,8 @@ const tops=()=>Object.fromEntries(live().filter(c=>c.top&&c.pct>0).map(c=>[c.id,
 const rates=()=>Object.fromEntries(live().filter(c=>c.fixed>0&&c.rate>0).map(c=>[c.id,c.rate]));
 const live=()=>cfg?cfg.cats.filter(c=>!c.gone):[],pcts=()=>Object.fromEntries(live().filter(c=>c.pct>0&&!c.top).map(c=>[c.id,c.pct]));
 const catOf=id=>cfg?.cats.find(c=>c.id===id)||{name:'Removed category',hue:9};
-const col=c=>HUE[(c.hue|0)%HUE.length];
+const HUE2=['#3b5eda','#1f8a5f','#7a4fd0','#b8500c','#0e7490','#c2366b','#4f7a1f','#8a5a00','#5560c9','#a13fb5'];
+const col=c=>(document.documentElement.dataset.look==='indigo'?HUE2:HUE)[(c.hue|0)%HUE.length];
 const inSpan=(e,span,at)=>span==='all'||(span==='year'?e.date.slice(0,4)===at.slice(0,4):e.date.slice(0,7)===at);
 function totals(span,at,skip){const T={inc:0,out:0,c:{},who:{},src:{},on:{}},A=alloc(ents.filter(e=>e.id!==skip));for(const e of ents){if(e.id===skip||!inSpan(e,span,at))continue;
  if(e.kind==='income'){T.inc+=e.cents;const z=e.text||'Not named';T.src[z]=(T.src[z]||0)+e.cents;T.who[e.who||'Not named']=(T.who[e.who||'Not named']||0)+e.cents;const s=A.get(e.id);for(const k in s)(T.c[k]??={a:0,s:0}).a+=s[k]}
@@ -354,9 +366,10 @@ for(const i of['amt','cur','rate'])$(i).addEventListener('input',fx);
 for(const i of['amt','cat','date'])$(i).addEventListener('input',()=>{if(i==='date')st.f.touched=true;hint()});
 $('add').onclick=()=>openForm({kind:st.v==='history'?st.hk:ents.length?'expense':'income'});$('first').onclick=()=>openForm({kind:'income'});$('addhere').onclick=()=>openForm({kind:st.hk});
 // Color theme, kept on this device only
-const root=document.documentElement,look=l=>{if(l)root.dataset.look=l;else delete root.dataset.look;document.querySelectorAll('#looks button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===(root.dataset.look||'')));try{l?localStorage.setItem('fm-look',l):localStorage.removeItem('fm-look')}catch{}};
+const root=document.documentElement,look=l=>{if(l)root.dataset.look=l;else delete root.dataset.look;document.querySelectorAll('#looks button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===(root.dataset.look||'')));try{l?localStorage.setItem('fm-look',l):localStorage.removeItem('fm-look');if(l&&l!=='dark')localStorage.setItem('fm-light',l)}catch{}if(cfg&&(st.v==='home'||st.v==='tool'))show(st.v)};
 look(root.dataset.look||'');document.querySelectorAll('#looks button').forEach(b=>b.onclick=()=>look(b.dataset.l));
-$('flip').onclick=()=>look(getComputedStyle(root).colorScheme==='dark'||(getComputedStyle(root).colorScheme!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches)?'white':'dark');
+const light=()=>{try{return localStorage.getItem('fm-light')||'white'}catch{return'white'}};
+$('flip').onclick=()=>look(getComputedStyle(root).colorScheme==='dark'||(getComputedStyle(root).colorScheme!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches)?light():'dark');
 // Navigation and filters
 document.querySelectorAll('#nav [data-v]').forEach(b=>b.onclick=()=>{if(b.dataset.v==='history'){st.hk=b.dataset.h;scrollTo(0,0);$('fc').value='';shown=60}show(b.dataset.v)});
 document.querySelectorAll('#spans button').forEach(b=>b.onclick=()=>{st.span=b.dataset.s;home()});
