@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Split every income across your budget and see where the money goes.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#1c1f58">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-title" content="Family money">
 <title>Family money</title>
@@ -43,7 +43,7 @@ section{padding:26px 0 8px}
 [data-look=indigo] .tile.wide:not(.bad){--c:#3b5eda!important}[data-look=indigo] .tile:nth-child(2){--c:#1c1f58!important}[data-look=indigo] .tile:nth-child(3){--c:#177a54!important}[data-look=indigo] .tile:nth-child(4){--c:#6b46c1!important}[data-look=indigo] .tile:nth-child(5){--c:#0e7490!important}
 [data-look=indigo] button.main,[data-look=indigo] button.quiet{border-radius:12px}[data-look=indigo] .rank .bar2 i{background:#3b5eda}[data-look=indigo] #trend{--in:#3b5eda;--out:#d4406a}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style><script>try{const l=localStorage.getItem("fm-look");if(l)document.documentElement.dataset.look=l}catch{}</script></head><body><div id="app">
+</style><script>{let l="indigo";try{const s=localStorage;if(!s.getItem("fm-main")){s.setItem("fm-main","indigo");s.setItem("fm-look",l);s.setItem("fm-light",l)}l=s.getItem("fm-look")||l}catch{}if(l!=="auto")document.documentElement.dataset.look=l}</script></head><body><div id="app">
 <style>#gate{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-content:center;justify-items:center;text-align:center;gap:14px;padding:28px}#gate img{width:104px;border-radius:24px}#gate h1{font-size:34px;line-height:1.05}#gate p{max-width:32ch}</style>
 <div id="gate" hidden><img src="icon-192.png" alt=""><h1>Family money</h1><p>Sign in to open your family’s budget.</p><button class="main" id="gbtn" disabled>Continue with Google</button><p id="gmsg" class="hot" role="alert"></p></div>
 <p id="trial" class="wrap soft" style="padding-block:10px" hidden>Trial mode: entries stay on this phone only.</p>
@@ -157,7 +157,7 @@ section{padding:26px 0 8px}
 </section><section style="padding-top:0"><h2>Who earns or spends</h2><div id="prows"></div><button class="quiet" id="addp" style="margin:12px 0 22px">Add person</button>
  <label class="check" id="reBox"><input type="checkbox" id="re"><span>Also re-split income already logged</span></label>
  <button class="main" id="saveb">Save budget</button><p id="berr" class="hot" role="alert" style="margin-top:10px"></p>
-</section><section><h2>Month to month</h2><label class="check" style="margin-top:10px"><input type="checkbox" id="carry"><span>Carry what is left, or overspent, into the next month</span></label></section><section><h2>Color theme</h2><p class="soft" style="margin:4px 0 10px">Only changes this phone or computer.</p><div class="seg" id="looks"><button data-l="">Auto</button><button data-l="white">White</button><button data-l="blue">Blue</button><button data-l="dark">Dark</button><button data-l="indigo">Indigo</button></div></section>
+</section><section><h2>Month to month</h2><label class="check" style="margin-top:10px"><input type="checkbox" id="carry"><span>Carry what is left, or overspent, into the next month</span></label></section><section><h2>Color theme</h2><p class="soft" style="margin:4px 0 10px">Only changes this phone or computer.</p><div class="seg" id="looks"><button data-l="indigo">Indigo</button><button data-l="white">White</button><button data-l="blue">Blue</button><button data-l="dark">Dark</button><button data-l="">Auto</button></div></section>
 <section><h2>Backup</h2><p class="soft" style="margin:4px 0 10px">A backup file holds your budget, goals, bills and every entry. Receipt photos are not included.</p><div class="pre" style="margin:0"><button class="quiet" id="bsave">Save backup file</button><button class="quiet" id="bload">Load backup file</button></div><input type="file" id="bfile" accept=".json,application/json" hidden></section>
 <section id="out" hidden><h2>Account</h2><p class="soft" id="outname" style="margin:4px 0 10px"></p><button class="quiet" id="outbtn">Sign out</button></section></main>
 
@@ -366,9 +366,9 @@ for(const i of['amt','cur','rate'])$(i).addEventListener('input',fx);
 for(const i of['amt','cat','date'])$(i).addEventListener('input',()=>{if(i==='date')st.f.touched=true;hint()});
 $('add').onclick=()=>openForm({kind:st.v==='history'?st.hk:ents.length?'expense':'income'});$('first').onclick=()=>openForm({kind:'income'});$('addhere').onclick=()=>openForm({kind:st.hk});
 // Color theme, kept on this device only
-const root=document.documentElement,look=l=>{if(l)root.dataset.look=l;else delete root.dataset.look;document.querySelectorAll('#looks button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===(root.dataset.look||'')));try{l?localStorage.setItem('fm-look',l):localStorage.removeItem('fm-look');if(l&&l!=='dark')localStorage.setItem('fm-light',l)}catch{}if(cfg&&(st.v==='home'||st.v==='tool'))show(st.v)};
+const root=document.documentElement,look=l=>{if(l)root.dataset.look=l;else delete root.dataset.look;document.querySelectorAll('#looks button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===(root.dataset.look||'')));document.querySelector('meta[name=theme-color]').content=getComputedStyle($('top')).backgroundColor;try{localStorage.setItem('fm-look',l||'auto');if(l&&l!=='dark')localStorage.setItem('fm-light',l)}catch{}if(cfg&&(st.v==='home'||st.v==='tool'))show(st.v)};
 look(root.dataset.look||'');document.querySelectorAll('#looks button').forEach(b=>b.onclick=()=>look(b.dataset.l));
-const light=()=>{try{return localStorage.getItem('fm-light')||'white'}catch{return'white'}};
+const light=()=>{try{return localStorage.getItem('fm-light')||'indigo'}catch{return'indigo'}};
 $('flip').onclick=()=>look(getComputedStyle(root).colorScheme==='dark'||(getComputedStyle(root).colorScheme!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches)?light():'dark');
 // Navigation and filters
 document.querySelectorAll('#nav [data-v]').forEach(b=>b.onclick=()=>{if(b.dataset.v==='history'){st.hk=b.dataset.h;scrollTo(0,0);$('fc').value='';shown=60}show(b.dataset.v)});
