@@ -24,6 +24,7 @@ The Firebase web settings are identifiers, not passwords. The rules are what kee
 | File | What it does |
 |---|---|
 | `index.html` | The whole interface |
+| `tools.js` | Bills and repeats, savings goals, Uber earnings, giving record, month review, receipt photos |
 | `store.js` | Saving: on the device in trial mode, Firestore once configured |
 | `config.js` | Firebase web settings |
 | `firestore.rules` | Who may read and write |
