@@ -1,4 +1,4 @@
-# Family money
+# Money Planner
 
 A household budget app for the phone. Each income is split across your budget: percentages of all income first (tithe), then fixed bills such as rent, then the rest by percentage. Works in dollars and naira, and offline.
 
