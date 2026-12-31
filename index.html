@@ -79,14 +79,16 @@ section{padding:26px 0 8px}
 'Slow and steady fills the jar.',
 'One honest look at the numbers beats a month of guessing.',
 'You are building more than a budget. You are building a home.'],el=document.getElementById('splash');
-let seen=null;try{seen=sessionStorage.getItem('fm-splash');sessionStorage.setItem('fm-splash','1')}catch{}
+let seen=null;try{seen=sessionStorage.getItem('fm-splash')}catch{}
 if(seen)el.remove();else{const d=new Date();document.getElementById('quote').textContent=q[Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)%q.length];
 // The money: rows from the bottom up, each piece dropping through the mouth of the jar to its own place
 let g='',k=0;for(let r=0;r<8;r++)for(let i=0;i<5;i++,k++){const x=72+i*36+(r%2?12:0),y=310-r*22,j=(k*7%5-2)*2,note=k%4===1,dx=Math.max(104,Math.min(196,x))-x;
 if(note&&(i===0||x>220))continue;
 g+=`<g class="m" style="--x:${dx}px;--n:${92-y}px;--r:${(k%3-1)*90}deg;transform-origin:${x}px ${y}px;animation-delay:${(.35+k*.036).toFixed(2)}s">`+(note?`<g transform="translate(${x} ${y}) rotate(${j*5})"><rect x="-27" y="-15" width="54" height="30" rx="4" fill="#aee865" stroke="#4f8a2c" stroke-width="2.5"/><circle r="8" fill="#4f8a2c"/></g>`:`<circle cx="${x}" cy="${y}" r="17" fill="#ffc93c" stroke="#c98a00" stroke-width="2.5"/><text x="${x}" y="${y+7}" text-anchor="middle" font-size="20" font-weight="800" fill="#a06c00" font-family="system-ui,sans-serif">$</text>`)+'</g>'}
 document.getElementById('cash').innerHTML=g;el.hidden=false;
-const bye=()=>{el.classList.add('bye');setTimeout(()=>el.remove(),400)};el.onclick=bye;setTimeout(bye,5000)}}</script>
+// The quote stays 6 seconds once it is fully showing. The longer timer is a fallback.
+let out;const bye=()=>{clearTimeout(out);try{sessionStorage.setItem('fm-splash','1')}catch{}el.classList.add('bye');setTimeout(()=>{el.remove();dispatchEvent(new Event('splashdone'))},400)};
+el.onclick=bye;out=setTimeout(bye,10000);document.getElementById('quote').onanimationend=()=>{clearTimeout(out);out=setTimeout(bye,6000)}}}</script>
 <div id="app">
 <style>#gate{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-content:center;justify-items:center;text-align:center;gap:14px;padding:28px}#gate img{width:104px;border-radius:24px}#gate h1{font-size:34px;line-height:1.05}#gate p{max-width:32ch}</style>
 <div id="gate" hidden><img src="planner-192.png" alt=""><h1>Money Planner</h1><p>Sign in to open your family’s budget.</p><button class="main" id="gbtn" disabled>Continue with Google</button><p id="gmsg" class="hot" role="alert"></p></div>
@@ -477,7 +479,8 @@ start();
 if('serviceWorker'in navigator){
  // When a new version takes over, reload once, but never while a form or an unsaved budget is open.
  const had=!!navigator.serviceWorker.controller;let done=false;
- navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done&&!busy&&!document.querySelector('dialog[open]')&&st.v!=='budget'){done=true;location.reload()}});
+ const fresh=()=>{if(document.getElementById('splash'))return addEventListener('splashdone',fresh,{once:true});if(had&&!done&&!busy&&!document.querySelector('dialog[open]')&&st.v!=='budget'){done=true;location.reload()}};
+ navigator.serviceWorker.addEventListener('controllerchange',fresh);
  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})}));
 }
 </script>
