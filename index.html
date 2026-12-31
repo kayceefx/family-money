@@ -45,7 +45,7 @@ section{padding:26px 0 8px}
 [data-look=indigo] button.main,[data-look=indigo] button.quiet{border-radius:12px}[data-look=indigo] .rank .bar2 i{background:#3b5eda}[data-look=indigo] #trend{--in:#3b5eda;--out:#d4406a}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style><script>{let l="indigo";try{const s=localStorage;if(!s.getItem("fm-main")){s.setItem("fm-main","indigo");s.setItem("fm-look",l);s.setItem("fm-light",l)}l=s.getItem("fm-look")||l}catch{}if(l!=="auto")document.documentElement.dataset.look=l}</script></head><body>
-<!-- Opening screen: money rains into a jar, then the quote of the day. The app loads behind it. Once per opening, a tap skips it. -->
+<!-- Opening screen: money rains into a jar, then a quote. The app loads behind it. Once per opening, a tap skips it. -->
 <style>
 #splash{position:fixed;inset:0;z-index:50;display:grid;place-content:center;justify-items:center;gap:30px;padding:28px;background:#1c1f58;color:#fffaf0;text-align:center;overflow:hidden;cursor:pointer;transition:opacity .35s}
 #splash.bye{opacity:0;pointer-events:none}
@@ -78,9 +78,58 @@ section{padding:26px 0 8px}
 'Your children will learn money by watching you.',
 'Slow and steady fills the jar.',
 'One honest look at the numbers beats a month of guessing.',
-'You are building more than a budget. You are building a home.'],el=document.getElementById('splash');
+'You are building more than a budget. You are building a home.',
+"A budget is a plan for peace at home.",
+"Save before you spend, and spend without fear.",
+"Every coin you keep is a seed.",
+"Need first. Want later. Regret never.",
+"Money grows quietly in patient hands.",
+"Know where it goes, and you decide where it goes.",
+"Debt shrinks one faithful payment at a time.",
+"Buy less, choose well, and make it last.",
+"Generosity keeps money in its proper place.",
+"The best time to save is before you miss it.",
+"Wealth is built on ordinary days.",
+"A small emergency fund buys a big night of sleep.",
+"Do not envy the house. Build your own.",
+"Two people, one plan, twice the strength.",
+"Talk about money early, and argue about it less.",
+"Today’s no is making room for a better yes.",
+"Count your blessings, then count your receipts.",
+"Money is a good servant when it has instructions.",
+"You can start again with the very next dollar.",
+"Enough is a beautiful number.",
+"Plant now. Your future family will enjoy the shade.",
+"A drop a day still fills the jar.",
+"Let your spending look like your values.",
+"Pay yourself, even if it is only a little.",
+"Earn with effort. Spend with wisdom.",
+"The plan is not a cage. It is the road out.",
+"Track it today and thank yourself in December.",
+"A quiet, steady plan beats a loud, lucky one.",
+"Your income is a tool. Pick it up with purpose.",
+"Home is worth every careful choice.",
+"Wait one day before you buy, and see if you still want it.",
+"Every bill paid on time is a small victory.",
+"Teach a child to save, and you bless a generation.",
+"Money spent on purpose is never wasted.",
+"Work hard, give freely, save quietly.",
+"Fix the small leaks, and the bucket stays full.",
+"Hope is good. Hope with a budget is better.",
+"Celebrate progress, even when it is five dollars.",
+"Live a little below your means and a lot above your worries.",
+"The goal is not more money. It is more freedom.",
+"Be faithful with little, and you will be ready for much.",
+"One good money habit can change a whole year.",
+"Let the month end with money left, not questions.",
+"Your family’s dream deserves a line in the budget.",
+"Prepare in the good months for the hard ones.",
+"Today’s entry is tomorrow’s clarity."],el=document.getElementById('splash');
 let seen=null;try{seen=sessionStorage.getItem('fm-splash')}catch{}
-if(seen)el.remove();else{const d=new Date();document.getElementById('quote').textContent=q[Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)%q.length];
+if(seen)el.remove();else{document.getElementById('quote').textContent=(()=>{ // a new quote every opening, none repeated until all have been shown
+let left=[],last=-1;try{const o=JSON.parse(localStorage.getItem('fm-quotes'));if(o.n===q.length){left=o.left;last=o.last}}catch{}
+if(!left.length)left=q.map((_,i)=>i).filter(i=>i!==last);
+const i=left.splice(Math.floor(Math.random()*left.length),1)[0];try{localStorage.setItem('fm-quotes',JSON.stringify({n:q.length,left,last:i}))}catch{}return q[i]})();
 // The money: rows from the bottom up, each piece dropping through the mouth of the jar to its own place
 let g='',k=0;for(let r=0;r<8;r++)for(let i=0;i<5;i++,k++){const x=72+i*36+(r%2?12:0),y=310-r*22,j=(k*7%5-2)*2,note=k%4===1,dx=Math.max(104,Math.min(196,x))-x;
 if(note&&(i===0||x>220))continue;
